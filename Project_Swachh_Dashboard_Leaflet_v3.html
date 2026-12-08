@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Swachh | Jabalpur Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.css">
+<style>
+:root{--bg:#f2f6f3;--card:#fff;--ink:#14261c;--muted:#64766b;--line:#dfe8e2;--side:#0f2a1e;--green:#18794e;--gd:#115c3b;--soft:#e7f4ec;--blue:#286b91;--amber:#b57410;--red:#b43c3c;--r:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Manrope,system-ui,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.55}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+aside{background:var(--side);color:#cfe3d7;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;gap:10px;align-items:center;color:#fff;font-weight:800;font-size:17px;padding:0 8px 20px}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--green);display:grid;place-items:center;font-size:19px}
+aside a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:9px;color:inherit;text-decoration:none;font-weight:600}
+aside a:hover,aside a.on{background:#ffffff14;color:#fff}
+aside .note{margin-top:auto;font-size:11px;color:#8fb09e;padding:10px 12px;border-top:1px solid #ffffff18}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:500}
+.top h1{font-size:19px;letter-spacing:-.3px}.top p{font-size:12px;color:var(--muted)}
+main{padding:24px 28px 56px;max-width:1280px}
+button,.btn{font:inherit;font-weight:700;border:1px solid var(--green);background:var(--green);color:#fff;border-radius:9px;padding:9px 14px;cursor:pointer}
+button:hover{background:var(--gd)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.ghost{background:#fff;color:var(--ink);border-color:var(--line)}.ghost:hover{background:var(--soft);color:var(--gd)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.kpi strong{display:block;font-size:30px;letter-spacing:-1px;line-height:1.1}.kpi span{color:var(--muted);font-size:12px}
+.kpi i{display:block;height:4px;border-radius:4px;margin-bottom:12px;width:36px}
+h2{font-size:16px;margin-bottom:3px}.sub{color:var(--muted);font-size:12px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:1.7fr 1fr;gap:14px;margin-top:14px}
+.mapwrap{padding:0;overflow:hidden}.maphead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:16px 18px 12px}
+#map{height:580px;z-index:1}.mapwrap.fs{position:fixed;inset:0;z-index:1500;border-radius:0}.mapwrap.fs #map{height:calc(100vh - 150px)}
+.sf{display:flex;gap:6px;width:100%}.sf input{padding:7px 10px}.sf button{padding:7px 14px}
+.van{font-size:22px;filter:drop-shadow(0 2px 2px #0007)}.bin{width:22px;height:22px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font-size:11px;box-shadow:0 1px 5px #0005}
+.mctl a{font-size:16px;cursor:pointer;text-decoration:none}.fillbar{height:7px;background:#e7ece9;border-radius:6px;margin-top:4px}.fillbar b{display:block;height:100%;border-radius:6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:12px}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.legend{display:flex;gap:14px;padding:10px 18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);flex-wrap:wrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.pin{width:18px;height:18px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 2px 6px #0004}
+.bar{display:grid;grid-template-columns:128px 1fr 24px;gap:10px;align-items:center;margin:9px 0;font-size:12px}
+.bar div{height:9px;background:var(--soft);border-radius:9px;overflow:hidden}.bar b{display:block;height:100%;background:var(--green);border-radius:9px;transition:width .4s}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.seg{display:inline-flex;background:var(--bg);border-radius:9px;padding:3px;margin-bottom:14px}
+.seg button{background:none;color:var(--muted);border:0;padding:7px 14px}.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px #0002}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}.f{display:flex;flex-direction:column;gap:5px}.f.full{grid-column:1/-1}
+label{font-size:12px;font-weight:700}
+input,select,textarea{font:inherit;padding:9px 10px;border:1px solid #d3dfd7;border-radius:8px;width:100%;background:#fff;color:var(--ink)}textarea{min-height:76px;resize:vertical}
+.loc{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted);background:var(--bg);padding:9px 11px;border-radius:8px}
+.loc.ok{background:var(--soft);color:var(--gd)}
+.hide{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;font-size:12px;color:var(--muted);padding:8px;border-bottom:1px solid var(--line)}td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tw{overflow-x:auto}
+.pill{font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.s0{background:#fdf0d8;color:var(--amber)}.s1{background:#dcebf5;color:var(--blue)}.s2{background:var(--soft);color:var(--gd)}
+.tag{font-size:10px;background:#eee;color:#555;border-radius:4px;padding:1px 6px;margin-left:6px}
+.learn{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.learn h3{font-size:15px;margin:6px 0 3px}.learn p{color:var(--muted);font-size:13px}
+.sec{margin-top:26px;scroll-margin-top:80px}.sec>h2{font-size:18px;margin-bottom:12px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#173b29;color:#fff;padding:11px 18px;border-radius:9px;display:none;z-index:2000}
+.foot{margin-top:30px;font-size:11px;color:var(--muted);text-align:center}
+@media(max-width:900px){.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:10px}aside .brand,aside .note{display:none}aside a{white-space:nowrap}.kpis{grid-template-columns:1fr 1fr}.row,.split,.learn{grid-template-columns:1fr}.top{padding:12px 16px}main{padding:16px}#map{height:360px}.fg{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+<div class="brand"><div class="logo">♻</div>Project Swachh</div>
+<a href="#overview" class="on" data-en="📊 Overview" data-hi="📊 अवलोकन">📊 Overview</a>
+<a href="#mapsec" data-en="🗺️ Live map" data-hi="🗺️ मानचित्र">🗺️ Live map</a>
+<a href="#report" data-en="📝 New report" data-hi="📝 नई शिकायत">📝 New report</a>
+<a href="#mine" data-en="📋 My reports" data-hi="📋 मेरी शिकायतें">📋 My reports</a>
+<a href="#learn" data-en="🌱 Learn" data-hi="🌱 सीखें">🌱 Learn</a>
+<div class="note" data-en="Prototype. Not an official Jabalpur Municipal Corporation service." data-hi="प्रोटोटाइप। जबलपुर नगर निगम की आधिकारिक सेवा नहीं।">Prototype. Not an official Jabalpur Municipal Corporation service.</div>
+</aside>
+<div>
+<div class="top">
+<div><h1 data-en="Jabalpur cleanliness dashboard" data-hi="जबलपुर स्वच्छता डैशबोर्ड">Jabalpur cleanliness dashboard</h1><p data-en="Report issues, see them on the map, follow their status." data-hi="शिकायत दर्ज करें, मानचित्र पर देखें, स्थिति जानें।">Report issues, see them on the map, follow their status.</p></div>
+<div style="display:flex;gap:8px"><button class="ghost" onclick="go('report')" data-en="+ New report" data-hi="+ नई शिकायत">+ New report</button><button class="ghost" id="langBtn" onclick="toggleLang()">हिंदी</button></div>
+</div>
+<main>
+<section id="overview" class="sec" style="margin-top:0">
+<div class="kpis">
+<div class="card kpi"><i style="background:var(--ink)"></i><strong id="kTotal">0</strong><span data-en="Total reports" data-hi="कुल शिकायतें">Total reports</span></div>
+<div class="card kpi"><i style="background:var(--amber)"></i><strong id="kOpen">0</strong><span data-en="Submitted" data-hi="दर्ज">Submitted</span></div>
+<div class="card kpi"><i style="background:var(--blue)"></i><strong id="kProg">0</strong><span data-en="In review" data-hi="समीक्षा में">In review</span></div>
+<div class="card kpi"><i style="background:var(--green)"></i><strong id="kDone">0</strong><span data-en="Resolved" data-hi="हल हुईं">Resolved</span></div>
+</div>
+</section>
+
+<section id="mapsec" class="row">
+<div class="card mapwrap" id="mapwrap">
+<div class="maphead"><div><h2 data-en="Live complaint map" data-hi="शिकायत मानचित्र">Live complaint map</h2><div class="sub" style="margin:0" data-en="Tap a pin for details. Sample pins are marked." data-hi="विवरण के लिए पिन दबाएँ। नमूना पिन चिह्नित हैं।">Tap a pin for details. Sample pins are marked.</div></div>
+<div class="chips" id="chips"></div>
+<form class="sf" onsubmit="searchArea(event)"><input id="q" placeholder="Search an area or landmark in Jabalpur" aria-label="Search area"><button>Search</button></form></div>
+<div id="map" role="application" aria-label="Complaint map of Jabalpur"></div>
+<div class="legend"><span><i class="dot" style="background:#b57410"></i><span data-en="Submitted" data-hi="दर्ज">Submitted</span></span><span><i class="dot" style="background:#286b91"></i><span data-en="In review" data-hi="समीक्षा में">In review</span></span><span><i class="dot" style="background:#18794e"></i><span data-en="Resolved" data-hi="हल">Resolved</span></span><span>🚛 <span data-en="Garbage van (demo)" data-hi="कचरा गाड़ी (डेमो)">Garbage van (demo)</span></span><span><i class="dot" style="background:#b43c3c"></i><span data-en="Dustbin: nearly full" data-hi="डस्टबिन: लगभग भरा">Dustbin: nearly full</span></span><span><i class="dot" style="background:#18794e"></i><span data-en="Dustbin: space left" data-hi="डस्टबिन: जगह बाकी">Dustbin: space left</span></span></div>
+</div>
+<div class="card"><h2 data-en="Reports by type" data-hi="प्रकार के अनुसार शिकायतें">Reports by type</h2><div class="sub" data-en="Matches the map filter." data-hi="मानचित्र फ़िल्टर के अनुसार।">Matches the map filter.</div><div id="bars"></div>
+<h2 style="margin-top:20px" data-en="Top areas" data-hi="शीर्ष इलाके">Top areas</h2><div class="sub" data-en="Where reports cluster." data-hi="कहाँ सबसे ज़्यादा शिकायतें हैं।">Where reports cluster.</div><div id="areas"></div></div>
+</section>
+
+<section id="report" class="split sec">
+<div class="card">
+<h2 data-en="Raise a complaint" data-hi="शिकायत दर्ज करें">Raise a complaint</h2><div class="sub" data-en="Choose the type, then mark the spot on the map." data-hi="प्रकार चुनें, फिर मानचित्र पर जगह चिह्नित करें।">Choose the type, then mark the spot on the map.</div>
+<div class="seg"><button id="tabC" class="on" onclick="setKind('Cleanliness')" data-en="🧹 Cleanliness" data-hi="🧹 सफाई">🧹 Cleanliness</button><button id="tabV" onclick="setKind('Garbage vehicle')" data-en="🚛 Garbage vehicle" data-hi="🚛 कचरा गाड़ी">🚛 Garbage vehicle</button></div>
+<form id="form"><div class="fg">
+<div class="f full"><label data-en="Issue type" data-hi="समस्या का प्रकार">Issue type</label><select name="type" id="typeSel" required></select></div>
+<div class="f"><label data-en="Area / Ward" data-hi="इलाका / वार्ड">Area / Ward</label><input name="area" required placeholder="e.g. Wright Town"></div>
+<div class="f"><label data-en="Landmark" data-hi="नज़दीकी जगह">Landmark</label><input name="landmark"></div>
+<div class="f vonly hide"><label data-en="Vehicle number (optional)" data-hi="गाड़ी नंबर (वैकल्पिक)">Vehicle number (optional)</label><input name="vehicle" placeholder="MP20 XX 1234"></div>
+<div class="f vonly hide"><label data-en="Date of incident" data-hi="घटना की तारीख">Date of incident</label><input name="date" type="date" id="dateIn"></div>
+<div class="f full"><label data-en="Details" data-hi="विवरण">Details</label><textarea name="details" placeholder="What happened?"></textarea></div>
+<div class="f full"><label data-en="Location" data-hi="स्थान">Location</label><div class="loc" id="loc"><span id="locTxt" data-en="No location yet. Click the map above or use your location." data-hi="अभी स्थान नहीं चुना। ऊपर मानचित्र पर क्लिक करें या अपना स्थान उपयोग करें।">No location yet. Click the map above or use your location.</span><button type="button" class="ghost" onclick="locate()" data-en="Use my location" data-hi="मेरा स्थान">Use my location</button></div></div>
+</div><button style="margin-top:14px" id="submitBtn" data-en="Submit report" data-hi="शिकायत भेजें">Submit report</button></form>
+</div>
+<div class="card" id="mine">
+<div style="display:flex;justify-content:space-between;align-items:start;gap:8px"><div><h2 data-en="My reports" data-hi="मेरी शिकायतें">My reports</h2><div class="sub" data-en="Saved in this browser only." data-hi="केवल इसी ब्राउज़र में सेव।">Saved in this browser only.</div></div><button class="ghost" onclick="clearAll()" data-en="Clear mine" data-hi="मेरी हटाएँ">Clear mine</button></div>
+<div class="tw"><table><thead><tr><th>ID</th><th data-en="Issue" data-hi="समस्या">Issue</th><th data-en="Status" data-hi="स्थिति">Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+</div>
+</section>
+
+<section id="learn" class="sec"><h2 data-en="Habits for a cleaner neighbourhood" data-hi="स्वच्छ मोहल्ले की आदतें">Habits for a cleaner neighbourhood</h2>
+<div class="learn">
+<div class="card">🟢<h3 data-en="Wet waste" data-hi="गीला कचरा">Wet waste</h3><p data-en="Fruit peels and leftover food go in the wet-waste bin." data-hi="फल के छिलके और बचा खाना गीले कचरे में डालें।">Fruit peels and leftover food go in the wet-waste bin.</p></div>
+<div class="card">🔵<h3 data-en="Dry waste" data-hi="सूखा कचरा">Dry waste</h3><p data-en="Clean paper, cardboard, metal and many plastics go in dry waste." data-hi="साफ कागज़, गत्ता, धातु और कई प्लास्टिक सूखे कचरे में डालें।">Clean paper, cardboard, metal and many plastics go in dry waste.</p></div>
+<div class="card">🌍<h3 data-en="5R habit" data-hi="5R की आदत">5R habit</h3><p data-en="Refuse, Reduce, Reuse, Repair, Recycle." data-hi="मना करें, कम करें, दोबारा उपयोग करें, मरम्मत करें, रीसायकल करें।">Refuse, Reduce, Reuse, Repair, Recycle.</p></div>
+</div></section>
+<div class="foot" data-en="Prototype for demonstration. Sample pins are fictional. Map data © OpenStreetMap contributors." data-hi="डेमो प्रोटोटाइप। नमूना पिन काल्पनिक हैं। मानचित्र डेटा © OpenStreetMap योगदानकर्ता।">Prototype for demonstration. Sample pins are fictional. Map data © OpenStreetMap contributors.</div>
+</main></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
+<script>
+let lang='en',kind='Cleanliness',filter='All',picked=null,pickMarker=null;
+const KEY='swachh_v2_reports',COL=['#b57410','#286b91','#18794e'];
+const ST={en:['Submitted','In review','Resolved'],hi:['दर्ज','समीक्षा में','हल हुई']};
+const TYPES={Cleanliness:['Garbage not collected','Overflowing dustbin','Roadside garbage','Open dumping','Other cleanliness issue'],'Garbage vehicle':['Garbage van did not arrive','Vehicle skipped my street','Waste was not collected','Vehicle arrived late','Other vehicle-related issue']};
+const SAMPLE=[
+['Cleanliness','Overflowing dustbin','Wright Town',23.1715,79.9490,0],['Cleanliness','Roadside garbage','Napier Town',23.1665,79.9560,1],
+['Garbage vehicle','Vehicle skipped my street','Madan Mahal',23.1490,79.9140,0],['Cleanliness','Open dumping','Ranjhi',23.1850,80.0300,2],
+['Cleanliness','Garbage not collected','Gorakhpur',23.1930,79.9650,1],['Garbage vehicle','Garbage van did not arrive','Vijay Nagar',23.1600,79.9200,0],
+['Cleanliness','Overflowing dustbin','Sadar',23.1560,79.9420,2],['Garbage vehicle','Vehicle arrived late','Adhartal',23.1370,79.9520,1],
+['Cleanliness','Roadside garbage','Napier Town',23.1690,79.9580,0],['Cleanliness','Open dumping','Wright Town',23.1730,79.9450,1]
+].map((s,i)=>({id:'SAMPLE-'+(i+1),kind:s[0],type:s[1],area:s[2],lat:s[3],lng:s[4],status:s[5],sample:true,details:'',created:'Sample data'}));
+let mine=[];try{mine=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mine))}catch(e){}};
+const all=()=>mine.concat(SAMPLE);
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const t=(en,hi)=>lang==='en'?en:hi;
+
+const HOME=[23.1685,79.9500];
+const bases={
+'Light':L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'&copy; OpenStreetMap &copy; CARTO'}),
+'Street':L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'&copy; OpenStreetMap &copy; CARTO'}),
+'Satellite':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri'})};
+const map=L.map('map',{scrollWheelZoom:false,layers:[bases.Light]}).setView(HOME,12);
+const order=['Light','Satellite','Street'];let errs=0;
+Object.entries(bases).forEach(([n,l])=>l.on('tileerror',()=>{if(!map.hasLayer(l)||++errs<6)return;errs=0;const nx=order[(order.indexOf(n)+1)%order.length];map.removeLayer(l);bases[nx].addTo(map);toast('Map tiles blocked, switched to '+nx+' view.')}));
+const cluster=L.markerClusterGroup({maxClusterRadius:45}),heat=L.heatLayer([],{radius:30,blur:22,maxZoom:15}),bins=L.layerGroup(),vans=L.layerGroup(),wards=L.layerGroup();
+L.control.layers(bases,{'Complaints':cluster,'Heatmap':heat,'Ward hotspots':wards,'Dustbins':bins,'Garbage vans (demo)':vans},{collapsed:true}).addTo(map);
+cluster.addTo(map);wards.addTo(map);bins.addTo(map);vans.addTo(map);
+map.on('click',e=>setPick(e.latlng.lat,e.latlng.lng));
+map.on('focus',()=>map.scrollWheelZoom.enable());map.on('blur',()=>map.scrollWheelZoom.disable());
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('mapwrap').classList.contains('fs')){$('mapwrap').classList.remove('fs');map.invalidateSize()}});
+const Ctl=L.Control.extend({options:{position:'topleft'},onAdd(){const d=L.DomUtil.create('div','leaflet-bar mctl');d.innerHTML='<a href="#" title="My location" data-a="loc">📍</a><a href="#" title="Reset view" data-a="reset">⟲</a><a href="#" title="Fullscreen (Esc to exit)" data-a="fs">⛶</a>';L.DomEvent.disableClickPropagation(d);d.onclick=e=>{e.preventDefault();const a=e.target.dataset.a;if(a==='loc')locate();if(a==='reset')map.setView(HOME,12);if(a==='fs'){$('mapwrap').classList.toggle('fs');setTimeout(()=>map.invalidateSize(),50)}};return d}});
+map.addControl(new Ctl());
+L.control.scale({imperial:false}).addTo(map);
+
+const AREAS={'Wright Town':[23.1715,79.9490],'Napier Town':[23.1675,79.9570],'Madan Mahal':[23.1490,79.9140],'Ranjhi':[23.1850,80.0300],'Gorakhpur':[23.1930,79.9650],'Vijay Nagar':[23.1600,79.9200],'Sadar':[23.1560,79.9420],'Adhartal':[23.1370,79.9520]};
+const BINS=[['Wright Town chowk',23.1705,79.9470,92],['Napier Town market',23.1670,79.9545,78],['Madan Mahal station road',23.1500,79.9130,35],['Ranjhi gate',23.1840,80.0290,60],['Gorakhpur bazaar',23.1925,79.9640,88],['Vijay Nagar park',23.1605,79.9210,20],['Sadar bazaar',23.1565,79.9430,95],['Adhartal circle',23.1375,79.9510,48]];
+const fillCol=f=>f>=80?'#b43c3c':f>=50?'#b57410':'#18794e';
+BINS.forEach(b=>L.marker([b[1],b[2]],{icon:L.divIcon({className:'',html:'<div class="bin" style="background:'+fillCol(b[3])+'">🗑</div>',iconSize:[22,22],iconAnchor:[11,11]})}).bindPopup('<strong>'+b[0]+'</strong><br>Fill level: '+b[3]+'%<div class="fillbar"><b style="width:'+b[3]+'%;background:'+fillCol(b[3])+'"></b></div><small>Sample data</small>').addTo(bins));
+const VANS=[['MP20 ZZ 1001',[[23.1740,79.9420],[23.1715,79.9490],[23.1675,79.9570],[23.1620,79.9500],[23.1560,79.9420],[23.1650,79.9400]]],['MP20 ZZ 1002',[[23.1490,79.9140],[23.1600,79.9200],[23.1560,79.9300],[23.1450,79.9250]]],['MP20 ZZ 1003',[[23.1930,79.9650],[23.1880,79.9900],[23.1850,80.0300],[23.1900,79.9950]]]];
+const vanM=VANS.map(v=>{const s={r:v[1],i:0,f:0};s.m=L.marker(v[1][0],{icon:L.divIcon({className:'',html:'<div class="van">🚛</div>',iconSize:[26,26],iconAnchor:[13,13]}),zIndexOffset:500}).bindPopup('<strong>'+v[0]+'</strong><br><small>Demo movement, not live data</small>').addTo(vans);L.polyline(v[1].concat([v[1][0]]),{color:'#286b91',weight:2,dashArray:'4 6',opacity:.55}).addTo(vans);return s});
+setInterval(()=>vanM.forEach(s=>{s.f+=.05;if(s.f>=1){s.f=0;s.i=(s.i+1)%s.r.length}const a=s.r[s.i],b=s.r[(s.i+1)%s.r.length];s.m.setLatLng([a[0]+(b[0]-a[0])*s.f,a[1]+(b[1]-a[1])*s.f])}),1200);
+const nearVan=(la,ln)=>Math.round(Math.min(...vanM.map(s=>map.distance(s.m.getLatLng(),[la,ln])))/10)*10;
+
+function icon(c){return L.divIcon({className:'',html:'<div class="pin" style="background:'+c+'"></div>',iconSize:[18,18],iconAnchor:[9,18],popupAnchor:[0,-16]})}
+function drawMap(){
+  cluster.clearLayers();wards.clearLayers();const v=vis();
+  cluster.addLayers(v.map(r=>L.marker([r.lat,r.lng],{icon:icon(COL[r.status])}).bindPopup('<strong>'+esc(r.type)+'</strong><br>'+esc(r.area)+'<br><small>'+esc(r.kind)+' · '+ST[lang][r.status]+(r.sample?' · sample':'')+'</small>')));
+  heat.setLatLngs(v.map(r=>[r.lat,r.lng,r.status===2?.3:1]));
+  const cnt={};v.forEach(r=>{const k=String(r.area).trim().toLowerCase();cnt[k]=(cnt[k]||0)+1});
+  Object.entries(AREAS).forEach(([n,c])=>{const k=cnt[n.toLowerCase()]||0,col=k>2?'#b43c3c':k>1?'#b57410':'#18794e';L.circle(c,{radius:750,color:col,fillColor:col,weight:1,fillOpacity:.07+Math.min(k,4)*.05,interactive:true}).bindTooltip(n+': '+k+' '+t('reports','शिकायतें')).addTo(wards)});
+}
+function searchArea(e){e.preventDefault();const q=$('q').value.trim();if(!q)return;
+  fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q+', Jabalpur')).then(r=>r.json()).then(j=>{if(!j.length){toast(t('Place not found. Try another name.','जगह नहीं मिली। दूसरा नाम आज़माएँ।'));return}map.flyTo([+j[0].lat,+j[0].lon],16)}).catch(()=>toast(t('Search needs an internet connection.','खोज के लिए इंटरनेट चाहिए।')))}
+function setPick(lat,lng){
+  picked={lat:+lat.toFixed(5),lng:+lng.toFixed(5)};
+  if(pickMarker)pickMarker.setLatLng([lat,lng]);else pickMarker=L.marker([lat,lng],{draggable:true,zIndexOffset:1000}).addTo(map).on('dragend',e=>{const p=e.target.getLatLng();setPick(p.lat,p.lng)});
+  $('locTxt').textContent=t('Pinned at ','स्थान चुना: ')+picked.lat+', '+picked.lng+' · '+t('Nearest van ~','नज़दीकी गाड़ी ~')+nearVan(lat,lng)+' m (demo)';$('loc').classList.add('ok');
+}
+function locate(){
+  if(!navigator.geolocation){toast(t('Location is not available in this browser.','इस ब्राउज़र में स्थान उपलब्ध नहीं है।'));return}
+  navigator.geolocation.getCurrentPosition(p=>{setPick(p.coords.latitude,p.coords.longitude);map.setView([p.coords.latitude,p.coords.longitude],15)},()=>toast(t('Could not get your location. Click the map instead.','स्थान नहीं मिला। मानचित्र पर क्लिक करें।')));
+}
+const vis=()=>all().filter(r=>filter==='All'||r.kind===filter);
+
+function drawChips(){
+  const opts=[['All','All','सभी'],['Cleanliness','Cleanliness','सफाई'],['Garbage vehicle','Garbage vehicle','कचरा गाड़ी']];
+  $('chips').innerHTML=opts.map(o=>'<button class="chip'+(filter===o[0]?' on':'')+'" onclick="setFilter(\''+o[0]+'\')">'+t(o[1],o[2])+'</button>').join('');
+}
+function setFilter(f){filter=f;render()}
+function counts(list,key){const m={};list.forEach(r=>m[r[key]]=(m[r[key]]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,5)}
+function bars(id,data){const mx=Math.max(1,...data.map(d=>d[1]));$(id).innerHTML=data.map(d=>'<div class="bar"><span>'+esc(d[0])+'</span><div><b style="width:'+(d[1]/mx*100)+'%"></b></div><span>'+d[1]+'</span></div>').join('')||'<div class="sub">—</div>'}
+function render(){
+  const a=all();
+  $('kTotal').textContent=a.length;$('kOpen').textContent=a.filter(r=>r.status===0).length;$('kProg').textContent=a.filter(r=>r.status===1).length;$('kDone').textContent=a.filter(r=>r.status===2).length;
+  drawChips();drawMap();bars('bars',counts(vis(),'type'));bars('areas',counts(vis(),'area'));
+  $('rows').innerHTML=mine.length?mine.map((r,i)=>'<tr><td><strong>'+esc(r.id)+'</strong><br><small>'+esc(r.created)+'</small></td><td>'+esc(r.type)+'<br><small>'+esc(r.area)+(r.landmark?' · '+esc(r.landmark):'')+'</small></td><td><span class="pill s'+r.status+'">'+ST[lang][r.status]+'</span></td><td><button class="ghost" onclick="focusR('+i+')">'+t('View','देखें')+'</button> '+(r.status<2?'<button class="ghost" onclick="advance('+i+')" title="Demo only">'+t('Advance','आगे')+'</button>':'')+'</td></tr>').join(''):'<tr><td colspan="4" class="sub">'+t('No reports yet. Submit one to see it here and on the map.','अभी कोई शिकायत नहीं। एक दर्ज करें, वह यहाँ और मानचित्र पर दिखेगी।')+'</td></tr>';
+}
+function focusR(i){go('mapsec');const r=mine[i];map.setView([r.lat,r.lng],16)}
+function advance(i){mine[i].status=Math.min(2,mine[i].status+1);save();render();toast(t('Status updated (demo only).','स्थिति बदली (केवल डेमो)।'))}
+function clearAll(){if(confirm(t('Clear your reports from this browser?','इस ब्राउज़र से आपकी शिकायतें हटाएँ?'))){mine=[];save();render()}}
+function setKind(k){
+  kind=k;$('tabC').classList.toggle('on',k==='Cleanliness');$('tabV').classList.toggle('on',k!=='Cleanliness');
+  $('typeSel').innerHTML=TYPES[k].map(x=>'<option>'+x+'</option>').join('');
+  document.querySelectorAll('.vonly').forEach(e=>e.classList.toggle('hide',k==='Cleanliness'));
+  $('dateIn').required=k!=='Cleanliness';
+}
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!picked){toast(t('Mark the location on the map first.','पहले मानचित्र पर स्थान चुनें।'));go('mapsec');return}
+  const d=Object.fromEntries(new FormData(e.target).entries());
+  const id='SW-'+Date.now().toString().slice(-7);
+  mine.unshift({id,kind,...d,lat:picked.lat,lng:picked.lng,status:0,created:new Date().toLocaleString()});
+  save();e.target.reset();setKind(kind);
+  if(pickMarker){map.removeLayer(pickMarker);pickMarker=null}picked=null;$('loc').classList.remove('ok');$('locTxt').textContent=t('No location yet. Click the map above or use your location.','अभी स्थान नहीं चुना। ऊपर मानचित्र पर क्लिक करें या अपना स्थान उपयोग करें।');
+  render();toast(t('Report submitted. ID: ','शिकायत दर्ज हुई। ID: ')+id);
+});
+function toggleLang(){
+  lang=lang==='en'?'hi':'en';document.documentElement.lang=lang;
+  document.querySelectorAll('[data-en]').forEach(el=>{el.textContent=el.dataset[lang]});
+  $('langBtn').textContent=lang==='en'?'हिंदी':'English';render();
+}
+function go(id){$(id).scrollIntoView({behavior:'smooth'})}
+function toast(m){const x=$('toast');x.textContent=m;x.style.display='block';clearTimeout(x._t);x._t=setTimeout(()=>x.style.display='none',2800)}
+document.querySelectorAll('aside a').forEach(a=>a.addEventListener('click',e=>{e.preventEvent();go(a.getAttribute('href').slice(1));document.querySelectorAll('aside a').forEach(x=>x.classList.remove('on'));a.classList.add('on')}));
+setKind('Cleanliness');render();
+</script>
+</body>
+</html>
